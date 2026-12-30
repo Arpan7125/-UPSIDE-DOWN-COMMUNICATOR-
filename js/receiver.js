@@ -75,13 +75,25 @@ const Receiver = {
         // Listen for storage events (real-time updates from sender)
         window.addEventListener('storage', (e) => {
             if (e.key === 'upsidedown_transmission' && this.isConnected) {
-                const data = JSON.parse(e.newValue);
-                // Only receive if sent from the other page
-                if (data.sender !== this.pageId) {
-                    this.receiveTransmission(e.newValue);
-                }
+                this.accept(e.newValue);
             }
         });
+    },
+
+    // The storage event and the timer both see each message. Play it once, and
+    // skip anything this page sent itself.
+    accept: function (raw) {
+        let data;
+        try {
+            data = JSON.parse(raw);
+        } catch (e) {
+            return;
+        }
+        if (!data || typeof data.message !== 'string') return;
+        if (data.sender === this.pageId || data.id === this.lastMessageId) return;
+
+        this.lastMessageId = data.id;
+        this.receiveTransmission(data);
     },
 
     // Send a message to the sender page
@@ -180,18 +192,7 @@ const Receiver = {
     startMessageCheck: function () {
         // Check localStorage periodically for new messages
         this.checkInterval = setInterval(() => {
-            const transmission = localStorage.getItem('upsidedown_transmission');
-            if (transmission) {
-                try {
-                    const data = JSON.parse(transmission);
-                    if (data.id !== this.lastMessageId) {
-                        this.lastMessageId = data.id;
-                        this.receiveTransmission(transmission);
-                    }
-                } catch (e) {
-                    // Invalid data
-                }
-            }
+            this.accept(localStorage.getItem('upsidedown_transmission'));
 
             // Random signal fluctuation
             if (this.isConnected) {
@@ -233,6 +234,9 @@ const Receiver = {
     },
 
     playReceiveAnimation: async function (message, mode, speed = 3) {
+        // A newer message replaces the one still playing
+        const run = this.currentRun = (this.currentRun || 0) + 1;
+
         // Add receiving class
         document.body.classList.add('receiving-active');
 
@@ -276,6 +280,7 @@ const Receiver = {
 
             // Wait between characters
             await this.sleep(charDelay);
+            if (run !== this.currentRun) return;
         }
 
         // Complete
@@ -302,7 +307,10 @@ const Receiver = {
 
     updateDecodedMessage: function (text) {
         if (this.elements.decodedMessage) {
-            this.elements.decodedMessage.innerHTML = `<span class="received-text">${text}</span>`;
+            const span = document.createElement('span');
+            span.className = 'received-text';
+            span.textContent = text;
+            this.elements.decodedMessage.replaceChildren(span);
         }
     },
 
@@ -312,6 +320,7 @@ const Receiver = {
         allBulbs?.forEach(b => b.classList.remove('active'));
 
         // Light up the letter
+        if (!/^[A-Z]$/.test(letter)) return;
         const bulb = this.elements.receiverLights?.querySelector(`[data-letter="${letter}"]`);
         if (bulb) {
             bulb.classList.add('active');
@@ -342,20 +351,11 @@ const Receiver = {
     },
 
     getMorseCode: function (char) {
-        const codes = {
-            'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.',
-            'F': '..-.', 'G': '--.', 'H': '....', 'I': '..', 'J': '.---',
-            'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---',
-            'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-',
-            'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-', 'Y': '-.--',
-            'Z': '--..'
-        };
-        return codes[char] || '';
+        return Encoder.toMorse(char);
     },
 
     displayBinaryChar: function (char) {
-        const code = char.charCodeAt(0);
-        const binary = code.toString(2).padStart(8, '0');
+        const binary = Encoder.toBinary(char);
 
         if (this.elements.binaryValue) {
             this.elements.binaryValue.textContent = binary;
@@ -367,7 +367,6 @@ const Receiver = {
         // Light up binary lights
         const lights = this.elements.binaryGrid?.querySelectorAll('.binary-light');
         lights?.forEach((light, i) => {
-            const bit = 7 - i;
             if (binary[i] === '1') {
                 light.classList.add('on');
             } else {
@@ -387,12 +386,7 @@ const Receiver = {
     },
 
     triggerColorPulse: function (char) {
-        const colors = [
-            '#ff0000', '#00ff00', '#0000ff', '#ffff00',
-            '#ff00ff', '#00ffff', '#ffffff', '#ff8800'
-        ];
-        const code = char.charCodeAt(0);
-        const color = colors[code % colors.length];
+        const [color] = Encoder.toColorPulse(char);
         const overlay = document.getElementById('portal-pulse-overlay');
 
         if (overlay) {
@@ -470,12 +464,18 @@ const Receiver = {
             return;
         }
 
-        this.elements.messageHistory.innerHTML = this.messageHistory.map((entry, i) => `
-            <div class="history-entry ${i === 0 ? 'new-message-flash' : ''}">
-                <span class="history-time">[${entry.time}]</span>
-                <span class="history-message">${entry.message}</span>
-            </div>
-        `).join('');
+        this.elements.messageHistory.replaceChildren(...this.messageHistory.map((entry, i) => {
+            const row = document.createElement('div');
+            row.className = i === 0 ? 'history-entry new-message-flash' : 'history-entry';
+            const time = document.createElement('span');
+            time.className = 'history-time';
+            time.textContent = `[${entry.time}]`;
+            const message = document.createElement('span');
+            message.className = 'history-message';
+            message.textContent = entry.message;
+            row.append(time, ' ', message);
+            return row;
+        }));
     },
 
     triggerDemogorgonAlert: function () {

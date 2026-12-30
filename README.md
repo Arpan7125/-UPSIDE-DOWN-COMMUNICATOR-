@@ -1,95 +1,56 @@
-# 📟 UPSIDE DOWN COMMUNICATOR
+# Upside Down Communicator
 
-[![GitHub stars](https://img.shields.io/github/stars/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-?style=for-the-badge)](https://github.com/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Tests and demo](https://github.com/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-/actions/workflows/pages.yml/badge.svg)](https://github.com/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-/actions/workflows/pages.yml)
 
-An immersive, "Stranger Things" themed tactical communication interface. Built for encrypted terminal-to-terminal transmissions, this project features a premium military HUD aesthetic with CRT effects and multiple supernatural-inspired signal modes.
+A Stranger Things fan project that turns a short message into six kinds of signal, and shows it arriving on a second page.
 
-![HUD Preview](https://github.com/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-/raw/main/assets/preview.webp) *(Replace with actual asset URL if available)*
+**[Try the demo](https://arpan7125.github.io/-UPSIDE-DOWN-COMMUNICATOR-/)**. Open the receiver in a second tab, then send a message. It contains flashing lights, which stop if your device is set to reduce motion.
 
----
+![The sender page with its letter lights, Morse lamp, binary grid, waveform and glyph panels](docs/sender.png)
 
-## 🌌 The Overworld & The Upside Down
+## The six modes
 
-The interface is split into two specialized terminals:
-1. **The Sender Terminal (`index.html`)**: Used to encode and broadcast messages.
-2. **The Receiver Terminal (`receiver.html`)**: Used to intercept and decode incoming transmissions.
+| Mode | What it does |
+|---|---|
+| Morse | Blinks a lamp and plays tones for letters and digits |
+| Lights | Lights one Christmas bulb per letter, like the wall in the show |
+| Binary | Shows each character as 8 bits. Characters that need more are sent as `?` |
+| Audio | Plays a tone for each character and draws the wave |
+| Glyphs | Shows a symbol for each letter and digit |
+| Pulse | Flashes a colour for each character |
 
-Both terminals communicate in real-time using `localStorage` for cross-tab synchronization.
+There is also a sanity meter. When it runs out the terminal is "possessed" and scrambles what you type, until you find the way out.
 
----
+## What it does not do
 
-## 📡 Specialized Communication Modes
+- **It is not encrypted.** The military and secret-lab text is set dressing.
+- **It works between tabs of one browser, not between devices.** The pages share messages through `localStorage`.
+- **The receiver does not decode the lights or sounds.** It gets the plain text and plays the same signal alongside it.
 
-The communicator supports 6 distinct transmission methods:
+## Run it
 
-### 1. 🟢 Morse Code
-Traditional tactical transmission using a signal lamp and acoustic tones.
+It is plain HTML, CSS and JavaScript, with no build step.
 
-### 2. 🎄 Christmas Lights
-The iconic Joyce Byers method. Encodes messages into a sequence of flashing Christmas bulbs on a 26-character board.
+```bash
+npm install
+npm start      # http://localhost:8080
+npm test
+```
 
-### 3. 💾 Binary Grid
-Digital encoding that converts characters into a flickering 8-bit visual matrix.
+The tests load the real pages and cover all six modes, repeated messages, messages containing HTML, and broken data. GitHub runs them on every push, and the demo is only updated when they pass.
 
-### 4. 📈 Audio Waveform
-An acoustic-visual mode that generates frequency-modulated tones mapped to character codes.
+## Files
 
-### 5. ᚠ Ancient Glyphs (GLYPHS)
-**[NEW]** Tactical symbols inspired by Elder Futhark. Transmits cryptic runes for high-security supernatural communications.
+| File | Job |
+|---|---|
+| `js/encoder.js` | Turns text into each kind of signal |
+| `js/transmitter.js` | Plays the signal and shares the message |
+| `js/receiver.js` | Runs the receiving page |
+| `js/sanity.js`, `js/recovery.js` | The sanity meter and the ways out |
+| `js/audio.js` | Tones, using the Web Audio API |
 
-### 6. 🌈 Portal Pulse (PULSE)
-**[NEW]** Screen-wide color signal sequences. Uses intense chromatic flashes to bridge the gap between dimensions.
+## Credits
 
----
+Built by [Arpan7125](https://github.com/Arpan7125) in February 2026, with contributions from [Corerishi](https://github.com/Corerishi). Tests, bug fixes and the demo were added in December 2026. [Presentation slides](https://www.canva.com/design/DAHAnvmqWys/MOMNqJn8Phm4NgDrLRlPtA/view).
 
-## 🛠️ Technical Stack & Features
-
-- **Core**: Vanilla HTML5, CSS3, and JavaScript (ES6+).
-- **Communication**: Inter-page message bus via `window.localStorage`.
-- **Aesthetics**:
-    - **CRT Effects**: Scanlines, chromatic aberration, and frequency jitter.
-    - **Animations**: CSS keyframes for "possessed" overlays and fading signal panels.
-    - **Typography**: Optimized tactical fonts including `Orbitron` and `Black Ops One`.
-- **Audio Logic**: Web Audio API for generating tactical feedback tones.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- A modern web browser (Chrome, Firefox, or Edge).
-- A local web server (Recommended: `npx http-server`).
-
-### Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Arpan7125/-UPSIDE-DOWN-COMMUNICATOR-.git
-   cd -UPSIDE-DOWN-COMMUNICATOR-
-   ```
-
-2. **Run a local server**:
-   ```bash
-   npx http-server -p 8080
-   ```
-
-3. **Open the interface**:
-   - Open `http://localhost:8080/index.html` (Sender)
-   - Open `http://localhost:8080/receiver.html` (Receiver) in another window.
-
----
-
-## 🎞️ Walkthrough & Documentation
-
-Detailed implementation notes and manual verification steps are available in the internal [walkthrough.md](./walkthrough.md).
-
-## 📽️ Project Presentation
-View the official project presentation on Canva: [**Upside Down Communicator Slides**](https://www.canva.com/design/DAHAnvmqWys/MOMNqJn8Phm4NgDrLRlPtA/view?utm_content=DAHAnvmqWys&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h9e8be5d885)
-
-## ⚖️ License
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-
-*“Friends don’t lie.”* 🧇
+Not affiliated with Netflix or the makers of Stranger Things. MIT licensed, see [LICENSE](LICENSE).

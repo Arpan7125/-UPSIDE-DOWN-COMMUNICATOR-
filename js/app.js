@@ -171,7 +171,10 @@ const App = {
 
         const messageDisplay = document.getElementById('received-message-display');
         if (messageDisplay) {
-            messageDisplay.innerHTML = `<span class="received-message">${message}</span>`;
+            const span = document.createElement('span');
+            span.className = 'received-message';
+            span.textContent = message;
+            messageDisplay.replaceChildren(span);
         }
 
         this.addToReceivedHistory(message);
@@ -190,11 +193,13 @@ const App = {
 
         const entry = document.createElement('div');
         entry.className = 'received-entry';
-        const time = new Date().toLocaleTimeString();
-        entry.innerHTML = `
-            <span class="msg-text">← ${message}</span>
-            <span class="msg-time">${time}</span>
-        `;
+        const text = document.createElement('span');
+        text.className = 'msg-text';
+        text.textContent = '← ' + message;
+        const time = document.createElement('span');
+        time.className = 'msg-time';
+        time.textContent = new Date().toLocaleTimeString();
+        entry.append(text, ' ', time);
 
         historyEntries.insertBefore(entry, historyEntries.firstChild);
 
@@ -211,7 +216,8 @@ const App = {
 
             lights.forEach(l => l.classList.remove('active'));
 
-            const targetLight = document.querySelector(`.light-bulb[data-letter="${char}"]`);
+            const targetLight = /^[A-Z]$/.test(char)
+                && document.querySelector(`.light-bulb[data-letter="${char}"]`);
             if (targetLight) {
                 targetLight.classList.add('active');
                 AudioController.playTone(400 + (i * 25), 150);
@@ -435,9 +441,12 @@ const App = {
             if (this.transmissionLog.length === 0) {
                 this.elements.logEntries.innerHTML = '<div class="log-entry">-- NO TRANSMISSIONS LOGGED --</div>';
             } else {
-                this.elements.logEntries.innerHTML = this.transmissionLog.map((entry, i) =>
-                    `<div class="log-entry">[${entry.time}] ${entry.msg}${entry.msg.length >= 20 ? '...' : ''}</div>`
-                ).join('');
+                this.elements.logEntries.replaceChildren(...this.transmissionLog.map((entry) => {
+                    const row = document.createElement('div');
+                    row.className = 'log-entry';
+                    row.textContent = `[${entry.time}] ${entry.msg}${entry.msg.length >= 20 ? '...' : ''}`;
+                    return row;
+                }));
             }
         }
     },

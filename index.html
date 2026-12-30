@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TACTICAL OPS COMMAND - WARZONE COMMS</title>
-    <meta name="description" content="Military tactical operations communication terminal - Secure channel transmissions">
+    <title>Upside Down Communicator</title>
+    <meta name="description" content="A Stranger Things fan project that turns messages into Morse, Christmas lights, binary, tones, glyphs and colour">
     
     <!-- Military Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Black+Ops+One&family=VT323&display=swap" rel="stylesheet">
@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/crt.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/corruption.css">
+    <link rel="stylesheet" href="css/reduced-motion.css">
 </head>
 <body>
     <!-- Boot Screen -->
@@ -28,7 +29,7 @@
             <div class="boot-line" data-delay="1200">DEFENSE ADVANCED RESEARCH PROJECTS</div>
             <div class="boot-line" data-delay="1400"></div>
             <div class="boot-line" data-delay="1600">SECURITY SCAN: ░░░░░░░░░░░░░░░░ CLEAR</div>
-            <div class="boot-line" data-delay="1900">ENCRYPTION: AES-256 ACTIVE</div>
+            <div class="boot-line" data-delay="1900">ENCRYPTION: NONE, THIS IS A GAME</div>
             <div class="boot-line" data-delay="2200">SATELLITE UPLINK: CONNECTED</div>
             <div class="boot-line" data-delay="2500">THREAT LEVEL: ██████ ELEVATED ██████</div>
             <div class="boot-line" data-delay="2800">FREQUENCY: 347.2 MHz SECURE</div>
@@ -37,6 +38,7 @@
             <div class="boot-line" data-delay="3600">SYSTEM OPERATIONAL.</div>
             <div class="boot-line" data-delay="3900"></div>
             <div class="boot-line blink" data-delay="4200">PRESS ANY KEY TO ACCESS TERMINAL_</div>
+            <p class="flash-note">Contains flashing lights. They stop if your device is set to reduce motion.</p>
         </div>
     </div>
 
@@ -68,7 +70,7 @@
                     <span class="header-text">⚔ TACTICAL OPS COMMAND CENTER</span>
                 </div>
                 <div class="header-right">
-                    <a href="receiver.html" class="receiver-link" title="Go to Field Operations">◉ FIELD OPS</a>
+                    <a href="receiver.html" target="_blank" rel="noopener" class="receiver-link" title="Open the receiver in a new tab">◉ FIELD OPS</a>
                     <span class="version">v4.7.2</span>
                     <span class="status-text" id="connection-status">SIGNAL: ACTIVE</span>
                 </div>
@@ -76,7 +78,7 @@
 
             <div class="warning-banner" id="warning-banner">
                 <span class="warning-icon">⚠</span>
-                <span class="warning-text" id="warning-text">COMBAT ZONE ACTIVE - SECURE CHANNEL ENGAGED</span>
+                <span class="warning-text" id="warning-text">OPEN FIELD OPS IN A SECOND TAB TO RECEIVE</span>
                 <span class="warning-icon">⚠</span>
             </div>
 
@@ -327,6 +329,7 @@
                 <span class="status-item" id="datetime"></span>
                 <span class="status-item">DIMENSION: UPSIDE DOWN</span>
                 <span class="status-item recovery-hint" id="recovery-hint">[HIDDEN ESCAPE: ↑↑↓↓←→←→BA]</span>
+                <span class="status-item">FAN PROJECT, NOT AFFILIATED WITH NETFLIX</span>
             </footer>
         </div>
 

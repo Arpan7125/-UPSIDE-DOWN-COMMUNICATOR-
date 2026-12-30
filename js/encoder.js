@@ -17,7 +17,8 @@ const Encoder = {
     },
 
     toBinary: function (char) {
-        const code = char.toUpperCase().charCodeAt(0);
+        let code = char.toUpperCase().charCodeAt(0);
+        if (code > 255) code = '?'.charCodeAt(0); // the grid has only 8 lights
         return code.toString(2).padStart(8, '0');
     },
 
